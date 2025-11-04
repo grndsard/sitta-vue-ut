@@ -1,3 +1,5 @@
+// Aplikasi Vue.js untuk halaman Stok Bahan Ajar
+// Mengelola data stok, filter, sorting, dan CRUD operations
 var stokApp = new Vue({
     el: '#app',
     data: {
@@ -75,7 +77,8 @@ var stokApp = new Vue({
     },
     
     computed: {
-        // Dependent options - kategori berdasarkan upbjj yang dipilih
+        // Fungsi untuk menampilkan kategori yang tersedia berdasarkan UT Daerah yang dipilih
+        // Implementasi dependent dropdown - kategori muncul setelah pilih UT Daerah
         availableKategori() {
             if (!this.selectedUpbjj) return [];
             
@@ -88,7 +91,8 @@ var stokApp = new Vue({
             return Array.from(kategoriSet);
         },
         
-        // Filtered dan sorted data
+        // Fungsi untuk memfilter dan mengurutkan data stok berdasarkan kriteria yang dipilih
+        // Menggabungkan filter UT Daerah, Kategori, stok menipis, dan sorting
         filteredStok() {
             let filtered = this.stok;
             
@@ -126,12 +130,14 @@ var stokApp = new Vue({
     },
     
     methods: {
-        // Update kategori options ketika upbjj berubah
+        // Fungsi untuk mengupdate pilihan kategori ketika UT Daerah berubah
+        // Reset kategori yang dipilih agar user memilih ulang
         updateKategoriOptions() {
             this.selectedKategori = '';
         },
         
-        // Reset semua filter
+        // Fungsi untuk mereset semua filter ke kondisi awal
+        // Mengembalikan semua filter ke nilai default
         resetFilters() {
             this.selectedUpbjj = '';
             this.selectedKategori = '';
@@ -139,21 +145,24 @@ var stokApp = new Vue({
             this.showLowStock = false;
         },
         
-        // Get status class untuk styling
+        // Fungsi untuk menentukan class CSS berdasarkan status stok
+        // Memberikan warna yang berbeda untuk setiap status (Aman/Menipis/Kosong)
         getStatusClass(item) {
             if (item.qty === 0) return 'status status-kosong';
             if (item.qty < item.safety) return 'status status-menipis';
             return 'status status-aman';
         },
         
-        // Get status text
+        // Fungsi untuk menentukan teks status berdasarkan jumlah stok
+        // Menampilkan emoji dan teks status yang sesuai
         getStatusText(item) {
             if (item.qty === 0) return '🔴 Kosong';
             if (item.qty < item.safety) return '🟡 Menipis';
             return '🟢 Aman';
         },
         
-        // Edit item
+        // Fungsi untuk memulai proses edit data bahan ajar
+        // Mengisi form dengan data yang akan diedit dan mengaktifkan mode edit
         editItem(item) {
             this.editMode = true;
             this.editIndex = this.stok.findIndex(s => s.kode === item.kode);
@@ -161,14 +170,16 @@ var stokApp = new Vue({
             this.errors = {};
         },
         
-        // Cancel edit
+        // Fungsi untuk membatalkan proses edit
+        // Kembali ke mode tambah data dan reset form
         cancelEdit() {
             this.editMode = false;
             this.editIndex = -1;
             this.resetForm();
         },
         
-        // Reset form
+        // Fungsi untuk mengosongkan semua field form
+        // Mengembalikan form ke kondisi awal untuk input data baru
         resetForm() {
             this.formData = {
                 kode: '',
@@ -184,7 +195,8 @@ var stokApp = new Vue({
             this.errors = {};
         },
         
-        // Validate form
+        // Fungsi untuk memvalidasi semua input form sebelum submit
+        // Mengecek kelengkapan dan kebenaran data yang diinput
         validateForm() {
             this.errors = {};
             
@@ -220,7 +232,7 @@ var stokApp = new Vue({
                 this.errors.safety = 'Safety stock tidak boleh negatif';
             }
             
-            // Check duplicate kode untuk tambah data baru
+            // Mengecek duplikasi kode MK untuk data baru (tidak berlaku saat edit)
             if (!this.editMode) {
                 const exists = this.stok.find(item => item.kode === this.formData.kode);
                 if (exists) {
@@ -231,17 +243,18 @@ var stokApp = new Vue({
             return Object.keys(this.errors).length === 0;
         },
         
-        // Submit form
+        // Fungsi untuk memproses submit form (tambah atau update data)
+        // Melakukan validasi terlebih dahulu sebelum menyimpan data
         submitForm() {
             if (!this.validateForm()) return;
             
             if (this.editMode) {
-                // Update existing item
+                // Mode edit: update data yang sudah ada
                 this.$set(this.stok, this.editIndex, { ...this.formData });
                 alert('Data berhasil diupdate!');
                 this.cancelEdit();
             } else {
-                // Add new item
+                // Mode tambah: menambahkan data baru ke array stok
                 this.stok.push({ ...this.formData });
                 alert('Data berhasil ditambahkan!');
                 this.resetForm();

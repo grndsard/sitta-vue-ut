@@ -2,17 +2,25 @@
 // File ini berisi data yang akan digunakan oleh stok-app.js dan tracking-app.js
 
 const dataBahanAjar = {
+    // Daftar UT Daerah yang tersedia untuk filter dan form input
     upbjjList: ["Jakarta", "Surabaya", "Makassar", "Padang", "Denpasar"],
+    
+    // Daftar kategori mata kuliah untuk klasifikasi bahan ajar
     kategoriList: ["MK Wajib", "MK Pilihan", "Praktikum", "Problem-Based"],
+    // Daftar jenis pengiriman yang tersedia untuk DO
     pengirimanList: [
         { kode: "REG", nama: "JNE Regular" },
         { kode: "EXP", nama: "JNE Express" }
     ],
+    // Daftar paket bahan ajar yang tersedia untuk pemesanan
+    // Setiap paket berisi kode, nama, isi (array kode MK), dan harga
     paket: [
         { kode: "PAKET-UT-001", nama: "PAKET IPS Dasar", isi: ["EKMA4116","EKMA4115"], harga: 120000 },
         { kode: "PAKET-UT-002", nama: "PAKET IPA Dasar", isi: ["BIOL4201","FISIP4001"], harga: 140000 },
         { kode: "PAKET-UT-003", nama: "PAKET Ekonomi Lanjut", isi: ["EKMA4116","FISIP4001"], harga: 110000 }
     ],
+    // Data stok bahan ajar dengan berbagai status (Aman, Menipis, Kosong)
+    // Digunakan untuk demonstrasi fitur filter dan status indicator
     stok: [
         {
             kode: "EKMA4116",
@@ -81,7 +89,8 @@ const dataBahanAjar = {
             catatanHTML: "<em>Stok aman</em>"
         }
     ],
-    // Simulasi status DO untuk Tracking
+    // Data simulasi tracking Delivery Order
+    // Berisi contoh DO dengan timeline perjalanan untuk demonstrasi fitur tracking
     tracking: {
         "DO2025-0001": {
             nim: "123456789",

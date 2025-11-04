@@ -1,9 +1,11 @@
+/* Reset CSS untuk konsistensi tampilan di semua browser */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/* Styling dasar body dengan gradient background */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -11,6 +13,7 @@ body {
     color: #333;
 }
 
+/* Container utama dengan max-width untuk responsive design */
 .container {
     max-width: 1200px;
     margin: 0 auto;
@@ -33,6 +36,7 @@ header h2 {
     opacity: 0.9;
 }
 
+/* Grid layout untuk navigasi menu utama - responsive */
 .main-nav {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -65,6 +69,7 @@ header h2 {
     line-height: 1.6;
 }
 
+/* Styling universal untuk semua tombol dengan hover effect */
 .btn {
     display: inline-block;
     padding: 12px 30px;
@@ -144,6 +149,7 @@ footer {
     text-decoration: underline;
 }
 
+/* Container untuk bagian filter dengan shadow effect */
 .filters {
     background: white;
     padding: 20px;
@@ -194,6 +200,7 @@ footer {
     width: auto;
 }
 
+/* Styling untuk tabel data dengan rounded corners */
 .data-table {
     background: white;
     border-radius: 10px;
@@ -230,6 +237,7 @@ footer {
     font-size: 12px;
 }
 
+/* Base styling untuk status badge */
 .status {
     padding: 4px 8px;
     border-radius: 15px;
@@ -237,16 +245,19 @@ footer {
     font-weight: bold;
 }
 
+/* Status indicator colors - hijau untuk aman */
 .status-aman {
     background: #d4edda;
     color: #155724;
 }
 
+/* Status indicator colors - kuning untuk menipis */
 .status-menipis {
     background: #fff3cd;
     color: #856404;
 }
 
+/* Status indicator colors - merah untuk kosong */
 .status-kosong {
     background: #f8d7da;
     color: #721c24;
@@ -312,6 +323,7 @@ footer {
     margin-bottom: 20px;
 }
 
+/* Timeline layout untuk tracking perjalanan paket */
 .tracking-timeline {
     position: relative;
     padding-left: 30px;
@@ -354,6 +366,7 @@ footer {
     color: #333;
 }
 
+/* Media query untuk responsive design pada mobile */
 @media (max-width: 768px) {
     .filter-row,
     .form-row {

@@ -9,13 +9,15 @@
 </head>
 <body>
     <div id="app" class="container">
+        <!-- Header halaman dengan navigasi kembali -->
         <div class="page-header">
             <a href="index.html" class="back-link">← Kembali ke Menu Utama</a>
             <h1>📚 Stok Bahan Ajar</h1>
             <p>Kelola dan pantau stok bahan ajar untuk seluruh UT daerah</p>
         </div>
 
-        <!-- Filter Section -->
+        <!-- Bagian filter dan pencarian data stok -->
+        <!-- Implementasi dependent dropdown dan multiple filter -->
         <div class="filters">
             <h3>🔍 Filter & Pencarian</h3>
             <div class="filter-row">
@@ -54,7 +56,7 @@
             </div>
         </div>
 
-        <!-- Data Table -->
+        <!-- Tabel data stok dengan status indicator dan aksi edit -->
         <div class="data-table">
             <table>
                 <thead>
@@ -95,7 +97,7 @@
             </table>
         </div>
 
-        <!-- Form Tambah/Edit -->
+        <!-- Form untuk tambah/edit data bahan ajar dengan validasi -->
         <div class="form-section">
             <h3>{{ editMode ? '✏️ Edit Bahan Ajar' : '➕ Tambah Bahan Ajar Baru' }}</h3>
             <form @submit.prevent="submitForm">

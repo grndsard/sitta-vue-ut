@@ -9,13 +9,15 @@
 </head>
 <body>
     <div id="app" class="container">
+        <!-- Header halaman dengan navigasi kembali -->
         <div class="page-header">
             <a href="index.html" class="back-link">← Kembali ke Menu Utama</a>
             <h1>🚚 Tracking Delivery Order</h1>
             <p>Lacak status pengiriman bahan ajar dan buat DO baru</p>
         </div>
 
-        <!-- Form Tambah DO Baru -->
+        <!-- Form untuk membuat Delivery Order baru -->
+        <!-- Auto-generate nomor DO dan validasi input -->
         <div class="form-section">
             <h3>➕ Buat Delivery Order Baru</h3>
             <form @submit.prevent="submitDO">
@@ -64,7 +66,7 @@
                     </div>
                 </div>
                 
-                <!-- Detail Paket -->
+                <!-- Detail paket yang muncul setelah memilih paket -->
                 <div v-if="selectedPaket" class="tracking-card">
                     <h4>📦 Detail Paket: {{ selectedPaket.nama }}</h4>
                     <p><strong>Kode:</strong> {{ selectedPaket.kode }}</p>
@@ -81,7 +83,7 @@
             </form>
         </div>
 
-        <!-- Daftar DO -->
+        <!-- Tabel daftar semua Delivery Order -->
         <div class="data-table">
             <h3>📋 Daftar Delivery Order</h3>
             <table>
@@ -120,7 +122,7 @@
             </table>
         </div>
 
-        <!-- Modal Tracking Detail -->
+        <!-- Modal untuk menampilkan detail tracking dengan timeline -->
         <div v-if="showTrackingModal" class="tracking-card">
             <h3>🔍 Detail Tracking: {{ selectedDO }}</h3>
             <div class="form-row">

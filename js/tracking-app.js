@@ -1,3 +1,5 @@
+// Aplikasi Vue.js untuk halaman Tracking Delivery Order
+// Mengelola pembuatan DO baru, tracking, dan validasi form
 var trackingApp = new Vue({
     el: '#app',
     data: {
@@ -46,43 +48,50 @@ var trackingApp = new Vue({
         doCounter: 2
     },
     
+    // Lifecycle hook yang dijalankan setelah komponen Vue dimount
     mounted() {
-        // Set tanggal hari ini sebagai default
+        // Fungsi untuk mengatur tanggal hari ini sebagai default di form
         const today = new Date();
         this.formData.tanggalKirim = today.toISOString().split('T')[0];
     },
     
     methods: {
-        // Generate nomor DO otomatis
+        // Fungsi untuk membuat nomor DO secara otomatis
+        // Format: DO[TAHUN]-[SEQUENCE] contoh: DO2025-001
         generateDONumber() {
             const year = new Date().getFullYear();
             const sequence = this.doCounter.toString().padStart(3, '0');
             return `DO${year}-${sequence}`;
         },
         
-        // Update info paket ketika dipilih
+        // Fungsi untuk menampilkan detail paket setelah user memilih paket
+        // Menampilkan informasi isi paket dan harga total
         updatePaketInfo() {
             this.selectedPaket = this.paket.find(p => p.kode === this.formData.paketKode);
         },
         
-        // Format currency
+        // Fungsi untuk memformat angka menjadi format mata uang Indonesia
+        // Menampilkan angka dengan pemisah ribuan
         formatCurrency(amount) {
             return new Intl.NumberFormat('id-ID').format(amount);
         },
         
-        // Format date
+        // Fungsi untuk memformat tanggal ke format Indonesia (dd/mm/yyyy)
+        // Mengubah format tanggal dari input menjadi format yang mudah dibaca
         formatDate(dateString) {
             const date = new Date(dateString);
             return date.toLocaleDateString('id-ID');
         },
         
-        // Format datetime
+        // Fungsi untuk memformat tanggal dan waktu ke format Indonesia
+        // Digunakan untuk menampilkan timeline tracking
         formatDateTime(dateTimeString) {
             const date = new Date(dateTimeString);
             return date.toLocaleString('id-ID');
         },
         
-        // Validate form
+        // Fungsi untuk memvalidasi semua input form DO sebelum submit
+        // Mengecek kelengkapan data dan format yang benar (terutama NIM 9 digit)
         validateForm() {
             this.errors = {};
             
@@ -111,14 +120,15 @@ var trackingApp = new Vue({
             return Object.keys(this.errors).length === 0;
         },
         
-        // Submit DO
+        // Fungsi untuk memproses pembuatan Delivery Order baru
+        // Melakukan validasi, generate nomor DO, dan menyimpan data
         submitDO() {
             if (!this.validateForm()) return;
             
             const doNumber = this.generateDONumber();
             const paketInfo = this.paket.find(p => p.kode === this.formData.paketKode);
             
-            // Create new DO
+            // Membuat objek DO baru dengan data dari form
             const newDO = {
                 nim: this.formData.nim,
                 nama: this.formData.nama,
@@ -135,17 +145,18 @@ var trackingApp = new Vue({
                 ]
             };
             
-            // Add to tracking
+            // Menambahkan DO baru ke data tracking menggunakan Vue reactivity
             this.$set(this.tracking, doNumber, newDO);
             
-            // Increment counter
+            // Menambah counter untuk nomor DO berikutnya
             this.doCounter++;
             
             alert(`DO berhasil dibuat dengan nomor: ${doNumber}`);
             this.resetForm();
         },
         
-        // Reset form
+        // Fungsi untuk mengosongkan semua field form DO
+        // Mengembalikan form ke kondisi awal dengan tanggal hari ini
         resetForm() {
             this.formData = {
                 nim: '',
@@ -158,13 +169,15 @@ var trackingApp = new Vue({
             this.errors = {};
         },
         
-        // Show tracking detail
+        // Fungsi untuk menampilkan modal detail tracking DO
+        // Menampilkan timeline perjalanan paket
         showTracking(doNumber) {
             this.selectedDO = doNumber;
             this.showTrackingModal = true;
         },
         
-        // Close tracking modal
+        // Fungsi untuk menutup modal detail tracking
+        // Menyembunyikan modal dan reset data yang dipilih
         closeTracking() {
             this.showTrackingModal = false;
             this.selectedDO = '';
