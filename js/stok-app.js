@@ -60,6 +60,7 @@ var stokApp = new Vue({
         showLowStock: false,
         
         // Form states
+        showModal: false,
         editMode: false,
         editIndex: -1,
         formData: {
@@ -108,7 +109,11 @@ var stokApp = new Vue({
             
             // Filter stok menipis/kosong
             if (this.showLowStock) {
-                filtered = filtered.filter(item => item.qty < item.safety || item.qty === 0);
+                filtered = filtered.filter(item => {
+                    const qty = Number(item.qty);
+                    const safety = Number(item.safety);
+                    return qty < safety || qty === 0;
+                });
             }
             
             // Sorting
@@ -148,17 +153,28 @@ var stokApp = new Vue({
         // Fungsi untuk menentukan class CSS berdasarkan status stok
         // Memberikan warna yang berbeda untuk setiap status (Aman/Menipis/Kosong)
         getStatusClass(item) {
-            if (item.qty === 0) return 'status status-kosong';
-            if (item.qty < item.safety) return 'status status-menipis';
+            const qty = Number(item.qty);
+            const safety = Number(item.safety);
+            if (qty === 0) return 'status status-kosong';
+            if (qty < safety) return 'status status-menipis';
             return 'status status-aman';
         },
         
         // Fungsi untuk menentukan teks status berdasarkan jumlah stok
         // Menampilkan emoji dan teks status yang sesuai
         getStatusText(item) {
-            if (item.qty === 0) return '🔴 Kosong';
-            if (item.qty < item.safety) return '🟡 Menipis';
+            const qty = Number(item.qty);
+            const safety = Number(item.safety);
+            if (qty === 0) return '🔴 Kosong';
+            if (qty < safety) return '🟡 Menipis';
             return '🟢 Aman';
+        },
+        
+        // Fungsi untuk membuka modal tambah data bahan ajar baru
+        openAddModal() {
+            this.editMode = false;
+            this.resetForm();
+            this.showModal = true;
         },
         
         // Fungsi untuk memulai proses edit data bahan ajar
@@ -168,13 +184,15 @@ var stokApp = new Vue({
             this.editIndex = this.stok.findIndex(s => s.kode === item.kode);
             this.formData = { ...item };
             this.errors = {};
+            this.showModal = true;
         },
         
-        // Fungsi untuk membatalkan proses edit
+        // Fungsi untuk membatalkan proses edit dan menutup modal
         // Kembali ke mode tambah data dan reset form
         cancelEdit() {
             this.editMode = false;
             this.editIndex = -1;
+            this.showModal = false;
             this.resetForm();
         },
         
@@ -243,6 +261,44 @@ var stokApp = new Vue({
             return Object.keys(this.errors).length === 0;
         },
         
+        // Fungsi untuk memformat teks dengan tag HTML
+        formatText(format) {
+            const textarea = document.querySelector('.html-textarea');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            
+            if (selectedText) {
+                let formattedText = '';
+                switch(format) {
+                    case 'bold':
+                        formattedText = `<strong>${selectedText}</strong>`;
+                        break;
+                    case 'italic':
+                        formattedText = `<em>${selectedText}</em>`;
+                        break;
+                    case 'underline':
+                        formattedText = `<u>${selectedText}</u>`;
+                        break;
+                }
+                
+                const newValue = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
+                this.formData.catatanHTML = newValue;
+            }
+        },
+        
+        // Fungsi untuk menyisipkan tag HTML
+        insertTag(tag) {
+            const textarea = document.querySelector('.html-textarea');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            
+            const taggedText = selectedText ? `<${tag}>${selectedText}</${tag}>` : `<${tag}></${tag}>`;
+            const newValue = textarea.value.substring(0, start) + taggedText + textarea.value.substring(end);
+            this.formData.catatanHTML = newValue;
+        },
+        
         // Fungsi untuk memproses submit form (tambah atau update data)
         // Melakukan validasi terlebih dahulu sebelum menyimpan data
         submitForm() {
@@ -257,6 +313,7 @@ var stokApp = new Vue({
                 // Mode tambah: menambahkan data baru ke array stok
                 this.stok.push({ ...this.formData });
                 alert('Data berhasil ditambahkan!');
+                this.showModal = false;
                 this.resetForm();
             }
         }

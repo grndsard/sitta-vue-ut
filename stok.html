@@ -50,8 +50,9 @@
                     <input type="checkbox" id="lowStock" v-model="showLowStock">
                     <label for="lowStock">Tampilkan hanya stok menipis/kosong</label>
                 </div>
-                <div class="filter-group">
+                <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
                     <button @click="resetFilters" class="btn btn-warning">Reset Filter</button>
+                    <button @click="openAddModal" class="btn btn-success">➕ Tambah Bahan Ajar</button>
                 </div>
             </div>
         </div>
@@ -97,74 +98,97 @@
             </table>
         </div>
 
-        <!-- Form untuk tambah/edit data bahan ajar dengan validasi -->
-        <div class="form-section">
-            <h3>{{ editMode ? '✏️ Edit Bahan Ajar' : '➕ Tambah Bahan Ajar Baru' }}</h3>
-            <form @submit.prevent="submitForm">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Kode MK:</label>
-                        <input type="text" v-model="formData.kode" :disabled="editMode" required>
-                        <div v-if="errors.kode" class="error">{{ errors.kode }}</div>
-                    </div>
-                    <div class="form-group">
-                        <label>Judul MK:</label>
-                        <input type="text" v-model="formData.judul" required>
-                        <div v-if="errors.judul" class="error">{{ errors.judul }}</div>
-                    </div>
-                    <div class="form-group">
-                        <label>Kategori:</label>
-                        <select v-model="formData.kategori" required>
-                            <option value="">Pilih Kategori</option>
-                            <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">{{ kategori }}</option>
-                        </select>
-                        <div v-if="errors.kategori" class="error">{{ errors.kategori }}</div>
-                    </div>
+        <!-- Modal untuk tambah/edit data bahan ajar -->
+        <div v-if="showModal" class="modal-overlay" @click.self="cancelEdit">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>{{ editMode ? '✏️ Edit Bahan Ajar' : '➕ Tambah Bahan Ajar Baru' }}</h3>
+                    <button @click="cancelEdit" class="close-btn">&times;</button>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>UT Daerah:</label>
-                        <select v-model="formData.upbjj" required>
-                            <option value="">Pilih UT Daerah</option>
-                            <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
-                        </select>
-                        <div v-if="errors.upbjj" class="error">{{ errors.upbjj }}</div>
+                
+                <form @submit.prevent="submitForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Kode MK:</label>
+                            <input type="text" v-model="formData.kode" :disabled="editMode" required>
+                            <div v-if="errors.kode" class="error">{{ errors.kode }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Judul MK:</label>
+                            <input type="text" v-model="formData.judul" required>
+                            <div v-if="errors.judul" class="error">{{ errors.judul }}</div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Lokasi Rak:</label>
-                        <input type="text" v-model="formData.lokasiRak" required>
-                        <div v-if="errors.lokasiRak" class="error">{{ errors.lokasiRak }}</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Kategori:</label>
+                            <select v-model="formData.kategori" required>
+                                <option value="">Pilih Kategori</option>
+                                <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">{{ kategori }}</option>
+                            </select>
+                            <div v-if="errors.kategori" class="error">{{ errors.kategori }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>UT Daerah:</label>
+                            <select v-model="formData.upbjj" required>
+                                <option value="">Pilih UT Daerah</option>
+                                <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                            </select>
+                            <div v-if="errors.upbjj" class="error">{{ errors.upbjj }}</div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Harga:</label>
-                        <input type="number" v-model="formData.harga" min="0" required>
-                        <div v-if="errors.harga" class="error">{{ errors.harga }}</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lokasi Rak:</label>
+                            <input type="text" v-model="formData.lokasiRak" required>
+                            <div v-if="errors.lokasiRak" class="error">{{ errors.lokasiRak }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Harga:</label>
+                            <input type="number" v-model="formData.harga" min="0" required>
+                            <div v-if="errors.harga" class="error">{{ errors.harga }}</div>
+                        </div>
                     </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Jumlah Stok:</label>
-                        <input type="number" v-model="formData.qty" min="0" required>
-                        <div v-if="errors.qty" class="error">{{ errors.qty }}</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Jumlah Stok:</label>
+                            <input type="number" v-model="formData.qty" min="0" required>
+                            <div v-if="errors.qty" class="error">{{ errors.qty }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Safety Stock:</label>
+                            <input type="number" v-model="formData.safety" min="0" required>
+                            <div v-if="errors.safety" class="error">{{ errors.safety }}</div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Safety Stock:</label>
-                        <input type="number" v-model="formData.safety" min="0" required>
-                        <div v-if="errors.safety" class="error">{{ errors.safety }}</div>
+                    <div class="form-row">
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Catatan HTML:</label>
+                            <div class="html-editor">
+                                <div class="editor-toolbar">
+                                    <button type="button" @click="formatText('bold')" class="toolbar-btn"><b>B</b></button>
+                                    <button type="button" @click="formatText('italic')" class="toolbar-btn"><i>I</i></button>
+                                    <button type="button" @click="formatText('underline')" class="toolbar-btn"><u>U</u></button>
+                                    <button type="button" @click="insertTag('em')" class="toolbar-btn">Em</button>
+                                    <button type="button" @click="insertTag('strong')" class="toolbar-btn">Strong</button>
+                                </div>
+                                <textarea v-model="formData.catatanHTML" rows="4" class="html-textarea"></textarea>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Catatan HTML:</label>
-                        <textarea v-model="formData.catatanHTML" rows="3"></textarea>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success">{{ editMode ? 'Update' : 'Tambah' }}</button>
+                            <button @click="cancelEdit" type="button" class="btn btn-secondary">Batal</button>
+                        </div>
                     </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <button type="submit" class="btn btn-success">{{ editMode ? 'Update' : 'Tambah' }}</button>
-                        <button v-if="editMode" @click="cancelEdit" type="button" class="btn btn-secondary">Batal</button>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
+        
+        <footer>
+            <p>&copy; 2025 Universitas Terbuka - Sistem Pemesanan Bahan Ajar</p>
+        </footer>
     </div>
 
     <script src="js/stok-app.js"></script>
